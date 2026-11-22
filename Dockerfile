@@ -48,6 +48,10 @@ RUN apt-get update \
 COPY config/t2-python.lock /tmp/t2-python.lock
 RUN python3 -m pip install --no-cache-dir --no-deps --require-hashes -r /tmp/t2-python.lock \
     && rm /tmp/t2-python.lock
+# SciPy нужен Т4 для поиска соседей и работы с поворотами. NumPy уже установлен выше.
+COPY config/t4-python.lock /tmp/t4-python.lock
+RUN python3 -m pip install --no-cache-dir --no-deps --require-hashes -r /tmp/t4-python.lock \
+    && rm /tmp/t4-python.lock
 COPY --from=t2-build /opt/go1_interfaces /opt/go1_interfaces
 COPY --from=t2-build /opt/go1_model /opt/go1_model
 

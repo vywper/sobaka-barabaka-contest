@@ -20,7 +20,12 @@ case "$1" in # выбираем модели
         cd /opt/participant
         exec /bin/bash -ec 'source /opt/ros/humble/setup.bash; source /opt/go1_interfaces/local_setup.bash; exec python3 -m participant.t2_node'
         ;;
-    T3|T4|T5) # Не реализовано еще
+    T4)
+        # Одометрия получает датчики Gazebo и публикует позу в ROS.
+        cd /opt/participant
+        exec /bin/bash -ec 'source /opt/ros/humble/setup.bash; exec python3 -m participant.t4_node'
+        ;;
+    T3|T5) # Не реализовано еще
         printf 'Task %s is not implemented.\n' "$1" >&2
         exit 64
         ;;

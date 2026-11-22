@@ -1,6 +1,6 @@
-# 1. T1 и T2: контейнер участника Hackathon Go1
+# 1. T1, T2 и T4: контейнер участника Hackathon Go1
 
-Контейнер отвечает на `ping` и проверяет низкоуровневые команды Go1 в режиме `T2`.
+Контейнер отвечает на `ping`, проверяет низкоуровневые команды Go1 в режиме `T2` и оценивает движение в режиме `T4`.
 
 # 2. Как работает запуск
 
@@ -34,7 +34,7 @@ Judge запускает контейнер через свой Python-запу�
 
 Для `ping` не поднимаются ROS-узлы и не загружаются модели. Это помогает уложиться в лимит 10 секунд и получить чистый stdout.
 
-В режиме `T2` скрипт подключает окружение ROS и запускает постоянный узел безопасности. Для T3–T5 скрипт сообщает об отсутствии реализации в stderr.
+В режиме `T2` скрипт запускает узел безопасности. В режиме `T4` он запускает узел одометрии. Для T3 и T5 скрипт сообщает об отсутствии реализации в stderr.
 
 ## solution.json и participant/ping.py
 
@@ -43,7 +43,7 @@ Judge запускает контейнер через свой Python-запу�
 ```json
 {
   "protocol_version": "1.0",
-  "supported_tasks": ["T2"],
+  "supported_tasks": ["T2", "T4"],
   "self_trained_rl": false,
   "preferred_speed_mps": null
 }
@@ -58,7 +58,7 @@ Judge запускает контейнер через свой Python-запу�
 Из корня проекта выполните:
 
 ```powershell
-docker build --platform linux/amd64 -t go1-shotigolova:t2-local .
+docker build --platform linux/amd64 -t go1-shotigolova:t4-local .
 ```
 
 Здесь `--platform linux/amd64` задаёт требуемую платформу, `-t` назначает локальное имя образу, а точка обозначает текущую папку как контекст сборки. На первой сборке нужен интернет: Docker скачивает базовый образ и ROS-пакеты. Повторные сборки используют кэш.
@@ -66,7 +66,7 @@ docker build --platform linux/amd64 -t go1-shotigolova:t2-local .
 С явным контекстом:
 
 ```powershell
-docker --context desktop-linux build --platform linux/amd64 -t go1-shotigolova:t2-local .
+docker --context desktop-linux build --platform linux/amd64 -t go1-shotigolova:t4-local .
 ```
 
 # 5. Проверка контейнера
@@ -74,7 +74,7 @@ docker --context desktop-linux build --platform linux/amd64 -t go1-shotigolova:t
 Вызов точки входа:
 
 ```powershell
-docker --context desktop-linux run --rm --network none --entrypoint /entrypoint.sh go1-shotigolova:t2-local ping
+docker --context desktop-linux run --rm --network none --entrypoint /entrypoint.sh go1-shotigolova:t4-local ping
 ```
 
 `--rm` удаляет контейнер после завершения. 
@@ -84,13 +84,13 @@ docker --context desktop-linux run --rm --network none --entrypoint /entrypoint.
 Чтобы результат `ping` для образа Т2 остался в списке Docker Desktop, дай контейнеру свободное имя:
 
 ```powershell
-docker --context desktop-linux run --name vibrant_golova_t2 --network none go1-shotigolova:t2-local ping
+docker --context desktop-linux run --name vibrant_golova_t4 --network none go1-shotigolova:t4-local ping
 ```
 
 После печати JSON контейнер ожидаемо получит статус `Exited (0)`, поскольку `ping` — одноразовая проверка. Повторить запуск того же контейнера и увидеть вывод можно так:
 
 ```powershell
-docker --context desktop-linux start -a vibrant_golova_t2
+docker --context desktop-linux start -a vibrant_golova_t4
 ```
 
 Запуск выше проверяет протокол `ping`. Для испытания движения и удержания запусти проверку Т2 ниже.
@@ -111,9 +111,37 @@ docker --context desktop-linux start -a vibrant_golova_t2
 
 ```powershell
 python -B -m unittest discover -s tests -p test_t2_safety.py -v
-python -B tests/run_t2_sim.py --context desktop-linux --image go1-shotigolova:t2-local
+python -B tests/run_t2_sim.py --context desktop-linux --image go1-shotigolova:t4-local
 ```
 
 Первый тест проверяет правила фильтра на обычном Python. Второй при необходимости скачивает образ публичного симулятора с закреплённым digest, запускает сцену MuJoCo `lowlevel` и проверяет блок через ROS. Программа выводит время включения удержания, частоту `/lowcmd`, максимальный интервал и количество проверенных сообщений. Контейнеры проверки удаляются после завершения. Загрузка образа нужна только перед первым запуском.
 
 Критерии теста — не менее 50 Гц за 5 с, интервал не больше 100 мс, удержание за 0,5 с. Время измеряется по `/clock`. Проверка использует публичную сцену и собственные входные примеры. [ТЗ T2](https://github.com/Urika000/go1-simulator-public/blob/main/docs/parts_of_tz/%D0%A2%D0%97_T2.pdf)
+
+## Т4. Одометрия в Gazebo Highlevel
+
+`/entrypoint.sh T4` запускает `go1_t4_odometry`. Узел получает `/scan` и `/imu/data` и работает по `/clock`. Кватернионы IMU интерполируются по времени скана. Крен, тангаж и положение лидара относительно `trunk` учитываются при проекции лучей. Начальный курс принимается за ноль. Положение оценивается в плоскости пола, высота в `odom` фиксирована.
+
+Смещение вычисляется сопоставлением скана с локальной картой из нескольких ключевых кадров. Для стен и других поверхностей используется ошибка вдоль нормали и вес Хьюбера. Если скан плохо согласуется с картой или содержит геометрию только вдоль одного направления, узел держит последнюю оценку положения. При остановке мелкий разброс сканов не накапливается. Подход опирается на метод [point-to-line ICP](https://censi.science/pub/research/2008-icra-plicp.pdf).
+
+У `/odom` и TF `odom → trunk` одинаковые поза и время. Целевая частота публикации составляет 50 Гц симуляционного времени. Узел сам не управляет роботом. Эталонная поза доступна отдельному тесту, который использует её для расчёта ошибки и задания фактического угла поворота на квадратном маршруте. [ТЗ T4](https://github.com/Urika000/go1-simulator-public/blob/main/docs/parts_of_tz/%D0%A2%D0%97_T4.pdf)
+
+После сборки образа из раздела 4 выполни из корня проекта в PowerShell:
+
+```powershell
+python -B tests/run_t4_sim.py --route square
+python -B tests/run_t4_sim.py --route mixed
+```
+
+Первый маршрут проверяет четыре прямых участка и четыре поворота, второй — движение назад, боковой ход и дуги. Тест сравнивает `/odom` и TF, считает RPE по фактическим метровым отрезкам и измеряет дрейф за 10 секунд. Он использует публичный образ Gazebo Highlevel с lockstep и фронтальной RGB-D камерой. Изолированная сеть контейнеров доступна только для ROS-обмена.
+
+Для графика добавь `--trace-dir ..\t4-trace`. Тест сохранит временные метки, обе траектории и метрики в `square.npz` или `mixed.npz` за пределами проекта.
+
+Результаты локальных прогонов в Gazebo Highlevel с lockstep.
+
+| Маршрут | `/odom` и TF | RPE | Дрейф за 10 с |
+|---|---:|---:|---:|
+| Квадрат | 50,01 Гц | 0,49% | 2,1 мм и 0,091° |
+| Смешанный | 50,03 Гц | 0,89% | 3,0 мм и 0,078° |
+
+Квадрат проверялся с теми же исходниками узла в окружении ROS и SciPy из образа симулятора. Смешанный маршрут проверялся на собранном `go1-shotigolova:t4-local`. На обеих траекториях позы и метки времени `/odom` и TF совпали.

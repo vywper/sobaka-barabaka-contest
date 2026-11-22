@@ -5,6 +5,7 @@
 !solution.json
 !config/
 !config/t2-python.lock
+!config/t4-python.lock
 !participant/
 !participant/**
 **/__pycache__/

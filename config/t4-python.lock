@@ -1,0 +1,2 @@
+# CPython 3.10, linux/amd64. Совместим с NumPy 1.21 из Ubuntu 22.04.
+scipy==1.10.1 --hash=sha256:4c0ff64b06b10e35215abce517252b375e580a6125fd5fdf6421b98efbefb2d2
