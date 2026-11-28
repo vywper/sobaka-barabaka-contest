@@ -1,0 +1,11 @@
+Local ROS 2 / public MuJoCo, new Simulator and Participant containers per episode
+1 PASS: 3.003 m in 8.84 sim s
+2 PASS: 3.002 m in 9.10 sim s
+3 PASS: 3.003 m in 9.05 sim s
+4 PASS: 3.000 m in 11.30 sim s
+5 PASS: 3.002 m in 10.06 sim s
+6 PASS: 3.000 m in 9.48 sim s
+7 PASS: 3.003 m in 8.86 sim s
+8 PASS: 3.002 m in 9.44 sim s
+9 PASS: 3.001 m in 8.80 sim s
+10 PASS: 3.003 m in 8.81 sim s

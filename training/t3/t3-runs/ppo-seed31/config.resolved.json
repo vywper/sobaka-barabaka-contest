@@ -1,0 +1,116 @@
+{
+  "seed": 31,
+  "workers": 6,
+  "torch_threads": 1,
+  "total_steps": 3072000,
+  "policy_hz": 50,
+  "train_motion_s": 12.0,
+  "train_speed_mps": [
+    0.18,
+    0.4
+  ],
+  "evaluation_speed_mps": 0.3,
+  "reset_joint_noise_rad": 0.01,
+  "friction_scale": [
+    0.9,
+    1.1
+  ],
+  "motor_strength_scale": [
+    0.95,
+    1.05
+  ],
+  "action_scale_rad": [
+    0.32,
+    0.64,
+    0.72
+  ],
+  "kp": 45.0,
+  "kd": 1.0,
+  "validate_every_steps": 122880,
+  "validation_episodes": 4,
+  "validation_motion_s": 25.0,
+  "ppo": {
+    "learning_rate": 0.0003,
+    "n_steps": 1024,
+    "batch_size": 512,
+    "n_epochs": 5,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "ent_coef": 0.002,
+    "target_kl": 0.025
+  },
+  "network": {
+    "layers": [
+      128,
+      128
+    ],
+    "log_std_init": -1.7
+  },
+  "algorithm": "PPO",
+  "smoke": false,
+  "device": "cpu",
+  "cuda": null,
+  "python": "3.12.12",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "final_episodes": 10,
+  "final_motion_s": 90.0,
+  "warmup_s": 1.5,
+  "goal_m": 3.0,
+  "sim_reference": "3473f086fd8a111592b4b9d822500c79f20c811a",
+  "model_source": "pinned simulator revision",
+  "model_sha256": {
+    "scene.xml": "eceb4231bf2a3b0a190296963b38b904ed77dc14f5770bbcdd67fb0be8c49374",
+    "go1.xml": "d5a7466784c8e72fd174cc7fa5a92754a1a0a6d458a1dec79e7ca0abc9525c4a",
+    "t2_collision_pairs.csv": "5ef3f72b624ad08c1495407f958617c1dd73f7872227997cfaf46c37ed5ea987",
+    "LICENSE": "2b794acf1e250f5545ae5a47d81e5685ea5488ce077d1087ed8be5f81e9ba5c0",
+    "assets/calf.stl": "ad3685e132454fd64e4ca3e5089f0d812fb53958e95c14913a22e3193e9e9ed8",
+    "assets/hip.stl": "b6599b9dd2751ebd87449203223f5683a6c235268b76fcc443e00e0d974a06c0",
+    "assets/thigh.stl": "bbf7c0a441323088c59276dbec8a32e708a1c61f42d30a6f6775176366ea23f8",
+    "assets/thigh_mirror.stl": "1a90b89de47a57cb12a2d703f6b008a6ace8a1890a381c27723296fd0d00b9d8",
+    "assets/trunk.stl": "051a57995dc6f892fc9bc53cd94e9a894f3dc209fd646e94d55d764150013970"
+  },
+  "source_sha256": {
+    "training/t3/assets.py": "fc80651696dc2d6559d9e50c6152871c195428da59a806ca3b107628fcc40b08",
+    "training/t3/env.py": "214188d5dc13b8aec4050236172ba14519badcfcab679f62518bdb47ffe8cdb4",
+    "training/t3/report.py": "c9e11e7453a7578a26d5e3912b59160b6d59a125387d048f0d92ade0b6acdb09",
+    "training/t3/train.py": "cb7ffc7f512bb48a77758f0554afb52d1f904cb4696437cb99ad81673f2306ca",
+    "training/t3/requirements.txt": "894799bd9524d8d3914be2dc19c8416cb153b0846c01be5e1a55ac81719a1c9f",
+    "participant/t2_safety.py": "31498dafe2ba684f59eac2f87cbf3fea74494bdd484366ba29ebe362bc106cee",
+    "participant/t2_collision.py": "ce8b92d34ae84a99169807f76bb542a22e21266e44630e6d5a6075ac4d7a461e"
+  },
+  "dependencies": {
+    "absl-py": "2.5.1",
+    "cloudpickle": "3.1.3",
+    "contourpy": "1.4.0",
+    "cycler": "0.12.1",
+    "etils": "1.15.0",
+    "Farama-Notifications": "0.0.6",
+    "filelock": "4.2.4",
+    "fonttools": "4.68.0",
+    "fsspec": "2026.9.0",
+    "glfw": "2.11.0",
+    "gymnasium": "1.1.1",
+    "Jinja2": "3.1.6",
+    "kiwisolver": "1.5.1",
+    "MarkupSafe": "3.0.3",
+    "matplotlib": "3.10.3",
+    "mpmath": "1.3.0",
+    "mujoco": "3.3.7",
+    "networkx": "3.7",
+    "numpy": "2.2.6",
+    "packaging": "26.3",
+    "pandas": "3.1.1",
+    "pillow": "13.0.0",
+    "PyOpenGL": "3.1.10",
+    "pyparsing": "3.3.3",
+    "python-dateutil": "4.0.0",
+    "setuptools": "78.1.0",
+    "stable_baselines3": "2.6.0",
+    "sympy": "1.14.0",
+    "torch": "2.7.1+cpu",
+    "typing_extensions": "4.16.0",
+    "tzdata": "2026.6",
+    "zipp": "4.1.2"
+  }
+}

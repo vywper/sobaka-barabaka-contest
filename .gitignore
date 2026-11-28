@@ -10,4 +10,6 @@ ping.stderr.log
 *.tar
 *.log
 *.zip
+!training/t3/t3-runs/ppo-seed31/best.zip
+!training/t3/t3-runs/ppo-seed31/final.zip
 submission-guide.md

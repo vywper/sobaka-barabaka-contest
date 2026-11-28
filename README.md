@@ -1,6 +1,6 @@
-# 1. T1, T2 и T4: контейнер участника Hackathon Go1
+# 1. T1, T2, T3 и T4: контейнер участника Hackathon Go1
 
-Контейнер отвечает на `ping`, проверяет низкоуровневые команды Go1 в режиме `T2` и оценивает движение в режиме `T4`.
+Контейнер отвечает на `ping`, проверяет низкоуровневые команды Go1 в режиме `T2`, управляет ходьбой через PPO в режиме `T3` и оценивает движение в режиме `T4`.
 
 # 2. Как работает запуск
 
@@ -34,7 +34,7 @@ Judge запускает контейнер через свой Python-запу�
 
 Для `ping` не поднимаются ROS-узлы и не загружаются модели. Это помогает уложиться в лимит 10 секунд и получить чистый stdout.
 
-В режиме `T2` скрипт запускает узел безопасности. В режиме `T4` он запускает узел одометрии. Для T3 и T5 скрипт сообщает об отсутствии реализации в stderr.
+В режиме `T2` скрипт запускает узел безопасности. В режиме `T4` он запускает узел одометрии. В режиме `T3` запускаются узел политики и блок безопасности Т2.
 
 ## solution.json и participant/ping.py
 
@@ -43,9 +43,9 @@ Judge запускает контейнер через свой Python-запу�
 ```json
 {
   "protocol_version": "1.0",
-  "supported_tasks": ["T2", "T4"],
-  "self_trained_rl": false,
-  "preferred_speed_mps": null
+  "supported_tasks": ["T2", "T3", "T4"],
+  "self_trained_rl": true,
+  "preferred_speed_mps": 0.3
 }
 ```
 
@@ -58,7 +58,7 @@ Judge запускает контейнер через свой Python-запу�
 Из корня проекта выполните:
 
 ```powershell
-docker build --platform linux/amd64 -t go1-shotigolova:t4-local .
+docker build --platform linux/amd64 -t go1-shotigolova:t3-local .
 ```
 
 Здесь `--platform linux/amd64` задаёт требуемую платформу, `-t` назначает локальное имя образу, а точка обозначает текущую папку как контекст сборки. На первой сборке нужен интернет: Docker скачивает базовый образ и ROS-пакеты. Повторные сборки используют кэш.
@@ -66,7 +66,7 @@ docker build --platform linux/amd64 -t go1-shotigolova:t4-local .
 С явным контекстом:
 
 ```powershell
-docker --context desktop-linux build --platform linux/amd64 -t go1-shotigolova:t4-local .
+docker --context desktop-linux build --platform linux/amd64 -t go1-shotigolova:t3-local .
 ```
 
 # 5. Проверка контейнера
@@ -74,7 +74,7 @@ docker --context desktop-linux build --platform linux/amd64 -t go1-shotigolova:t
 Вызов точки входа:
 
 ```powershell
-docker --context desktop-linux run --rm --network none --entrypoint /entrypoint.sh go1-shotigolova:t4-local ping
+docker --context desktop-linux run --rm --network none --entrypoint /entrypoint.sh go1-shotigolova:t3-local ping
 ```
 
 `--rm` удаляет контейнер после завершения. 
@@ -84,7 +84,7 @@ docker --context desktop-linux run --rm --network none --entrypoint /entrypoint.
 Чтобы результат `ping` для образа Т2 остался в списке Docker Desktop, дай контейнеру свободное имя:
 
 ```powershell
-docker --context desktop-linux run --name vibrant_golova_t4 --network none go1-shotigolova:t4-local ping
+docker --context desktop-linux run --name vibrant_golova_t4 --network none go1-shotigolova:t3-local ping
 ```
 
 После печати JSON контейнер ожидаемо получит статус `Exited (0)`, поскольку `ping` — одноразовая проверка. Повторить запуск того же контейнера и увидеть вывод можно так:
@@ -111,7 +111,7 @@ docker --context desktop-linux start -a vibrant_golova_t4
 
 ```powershell
 python -B -m unittest discover -s tests -p test_t2_safety.py -v
-python -B tests/run_t2_sim.py --context desktop-linux --image go1-shotigolova:t4-local
+python -B tests/run_t2_sim.py --context desktop-linux --image go1-shotigolova:t3-local
 ```
 
 Первый тест проверяет правила фильтра на обычном Python. Второй при необходимости скачивает образ публичного симулятора с закреплённым digest, запускает сцену MuJoCo `lowlevel` и проверяет блок через ROS. Программа выводит время включения удержания, частоту `/lowcmd`, максимальный интервал и количество проверенных сообщений. Контейнеры проверки удаляются после завершения. Загрузка образа нужна только перед первым запуском.
@@ -145,3 +145,15 @@ python -B tests/run_t4_sim.py --route mixed
 | Смешанный | 50,03 Гц | 0,89% | 3,0 мм и 0,078° |
 
 Квадрат проверялся с теми же исходниками узла в окружении ROS и SciPy из образа симулятора. Смешанный маршрут проверялся на собранном `go1-shotigolova:t4-local`. На обеих траекториях позы и метки времени `/odom` и TF совпали.
+
+## Ходьба Т3
+
+Политика читает `/cmd_vel` и `/lowstate` и публикует целевые углы суставов в `/lowcmd_bare`. Проверенные команды в `/lowcmd` передаёт блок Т2. Для контейнера используется NumPy-версия actor из выбранного PPO-чекпойнта.
+
+В [папке эксперимента](training/t3/t3-runs/ppo-seed31) находятся веса, фактическая конфигурация, журналы, график и результаты десяти финальных эпизодов. [Описание обучения](training/t3/README.md).
+
+```sh
+python -m training.t3.export_actor training/t3/t3-runs/ppo-seed31
+docker build --platform linux/amd64 -t go1-shotigolova:t3-local .
+python tests/run_t2_sim.py --image go1-shotigolova:t3-local --task T3
+```

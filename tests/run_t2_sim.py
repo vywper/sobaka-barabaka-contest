@@ -23,6 +23,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--context", default="desktop-linux" if sys.platform == "win32" else "default")
     parser.add_argument("--image", default="go1-shotigolova:t2-local")
+    parser.add_argument("--task", choices=("T2", "T3"), default="T2")
     args = parser.parse_args()
     docker = ["docker", "--context", args.context]
     run_id = uuid.uuid4().hex[:10]
@@ -45,13 +46,13 @@ def main():
                                  "ros2", "launch", "go1_simulation", "scenario.launch.py",
                                  "scenario:=lowlevel", "gui:=false"], check=True)
         subprocess.run(docker + ["run", "-d", "--name", participant, "--network",
-                                 f"container:{simulation}", *common, args.image, "T2"], check=True)
+                                 f"container:{simulation}", *common, args.image, args.task], check=True)
         subprocess.run(docker + ["run", "--name", probe, "--network", f"container:{simulation}",
                                  *common, "--mount", f"type=bind,source={TESTS},target=/t2-tests,readonly",
                                  "--entrypoint", "/bin/bash", args.image, "-ec",
                                  "source /opt/ros/humble/setup.bash; "
                                  "source /opt/go1_interfaces/local_setup.bash; "
-                                 "exec python3 /t2-tests/t2_sim_probe.py"], check=True, timeout=120)
+                                 f"exec python3 /t2-tests/{args.task.lower()}_sim_probe.py"], check=True, timeout=160)
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
         for name in (participant, simulation):
             print(f"\nЛоги {name}", file=sys.stderr, flush=True)

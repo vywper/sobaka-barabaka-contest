@@ -1,0 +1,132 @@
+{
+  "total_steps": 3072000,
+  "ppo_epochs": 1901,
+  "smoke": false,
+  "initial_weights_sha256": "32cf31d58f13df5e834e45fe58ef4f4eea5caad57d6be882af3dcad398b6f73f",
+  "final_weights_sha256": "953fdb84c6ac249c46dfa5b06b385ad651fbd26b9845418c042fd7ba6be21cd8",
+  "selected_checkpoint": "best.zip",
+  "selected_step": 2334720,
+  "successful_episodes": 10,
+  "episodes": [
+    {
+      "seed": 20031,
+      "reward": 948.0942622778556,
+      "distance_m": 3.0067044750925174,
+      "lateral_m": 0.004327469604976618,
+      "speed_mps": 0.3,
+      "motion_s": 8.02,
+      "fallen": false,
+      "success": true,
+      "safety_rejections": 0,
+      "commands": 476
+    },
+    {
+      "seed": 20032,
+      "reward": 948.683263193457,
+      "distance_m": 3.0069028649491063,
+      "lateral_m": 0.009171869244284321,
+      "speed_mps": 0.3,
+      "motion_s": 8.02,
+      "fallen": false,
+      "success": true,
+      "safety_rejections": 0,
+      "commands": 476
+    },
+    {
+      "seed": 20033,
+      "reward": 940.1268242194126,
+      "distance_m": 3.000213103579649,
+      "lateral_m": 0.006550486299616232,
+      "speed_mps": 0.3,
+      "motion_s": 7.98,
+      "fallen": false,
+      "success": true,
+      "safety_rejections": 0,
+      "commands": 474
+    },
+    {
+      "seed": 20034,
+      "reward": 942.2621291594371,
+      "distance_m": 3.0026975785072096,
+      "lateral_m": 0.006750136521539187,
+      "speed_mps": 0.3,
+      "motion_s": 7.98,
+      "fallen": false,
+      "success": true,
+      "safety_rejections": 0,
+      "commands": 474
+    },
+    {
+      "seed": 20035,
+      "reward": 948.3526340265582,
+      "distance_m": 3.0041228430599936,
+      "lateral_m": 0.009863681052015186,
+      "speed_mps": 0.3,
+      "motion_s": 8.02,
+      "fallen": false,
+      "success": true,
+      "safety_rejections": 0,
+      "commands": 476
+    },
+    {
+      "seed": 20036,
+      "reward": 938.7557338523791,
+      "distance_m": 3.001165672304806,
+      "lateral_m": 0.009764203697581436,
+      "speed_mps": 0.3,
+      "motion_s": 7.96,
+      "fallen": false,
+      "success": true,
+      "safety_rejections": 0,
+      "commands": 473
+    },
+    {
+      "seed": 20037,
+      "reward": 952.1047678645725,
+      "distance_m": 3.0054788768238514,
+      "lateral_m": 0.0031450670903428943,
+      "speed_mps": 0.3,
+      "motion_s": 8.040000000000001,
+      "fallen": false,
+      "success": true,
+      "safety_rejections": 0,
+      "commands": 477
+    },
+    {
+      "seed": 20038,
+      "reward": 946.3941941957609,
+      "distance_m": 3.000891058954858,
+      "lateral_m": 0.007739620956000726,
+      "speed_mps": 0.3,
+      "motion_s": 8.0,
+      "fallen": false,
+      "success": true,
+      "safety_rejections": 0,
+      "commands": 475
+    },
+    {
+      "seed": 20039,
+      "reward": 947.6342727650089,
+      "distance_m": 3.0031864926570147,
+      "lateral_m": 0.007146147916222603,
+      "speed_mps": 0.3,
+      "motion_s": 8.02,
+      "fallen": false,
+      "success": true,
+      "safety_rejections": 0,
+      "commands": 476
+    },
+    {
+      "seed": 20040,
+      "reward": 949.1618384110172,
+      "distance_m": 3.0001851786632465,
+      "lateral_m": 0.006397267572669427,
+      "speed_mps": 0.3,
+      "motion_s": 8.02,
+      "fallen": false,
+      "success": true,
+      "safety_rejections": 0,
+      "commands": 476
+    }
+  ]
+}

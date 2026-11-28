@@ -25,7 +25,11 @@ case "$1" in # выбираем модели
         cd /opt/participant
         exec /bin/bash -ec 'source /opt/ros/humble/setup.bash; exec python3 -m participant.t4_node'
         ;;
-    T3|T5) # Не реализовано еще
+    T3)
+        cd /opt/participant
+        exec /bin/bash -ec 'source /opt/ros/humble/setup.bash; source /opt/go1_interfaces/local_setup.bash; exec python3 -m participant.t3_node'
+        ;;
+    T5)
         printf 'Task %s is not implemented.\n' "$1" >&2
         exit 64
         ;;
