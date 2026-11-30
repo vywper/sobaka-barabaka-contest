@@ -67,6 +67,13 @@ ENV RMW_IMPLEMENTATION=rmw_cyclonedds_cpp \
 
 # рабочая директория и копирование нужных файлов
 WORKDIR /opt/participant
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3-opencv ros-humble-nav2-bt-navigator ros-humble-nav2-controller \
+    ros-humble-nav2-planner ros-humble-nav2-navfn-planner ros-humble-nav2-behaviors \
+    ros-humble-nav2-lifecycle-manager ros-humble-nav2-regulated-pure-pursuit-controller \
+    && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends ros-humble-nav2-smac-planner \
+    && rm -rf /var/lib/apt/lists/*
 COPY participant/ ./participant/
 COPY solution.json ./solution.json
 COPY entrypoint.sh /entrypoint.sh
@@ -75,6 +82,9 @@ COPY entrypoint.sh /entrypoint.sh
 RUN sed -i 's/\r$//' /entrypoint.sh \
     && chmod 755 /entrypoint.sh \
     && chmod -R a+rX /opt/participant
+
+ENV T5_ADAPTIVE_GAIT=true \
+    T5_FOOT_ODOMETRY=true
 
 USER participant:participant
 ENTRYPOINT ["/entrypoint.sh"]

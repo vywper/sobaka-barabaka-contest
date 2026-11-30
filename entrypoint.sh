@@ -30,8 +30,8 @@ case "$1" in # выбираем модели
         exec /bin/bash -ec 'source /opt/ros/humble/setup.bash; source /opt/go1_interfaces/local_setup.bash; exec python3 -m participant.t3_node'
         ;;
     T5)
-        printf 'Task %s is not implemented.\n' "$1" >&2
-        exit 64
+        cd /opt/participant
+        exec /bin/bash -ec 'source /opt/ros/humble/setup.bash; exec ros2 launch /opt/participant/participant/t5.launch.py'
         ;;
     *) # чет не то
         printf 'Unknown mode: %s\n' "$1" >&2

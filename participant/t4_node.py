@@ -18,13 +18,16 @@ def stamp_seconds(stamp):
 
 
 class OdometryNode(Node):
+    def make_lidar(self):
+        return LidarOdometry()
+
     # инициализирует узел, подписки и публикации.
     def __init__(self):
         super().__init__("go1_t4_odometry", parameter_overrides=[
             Parameter("use_sim_time", value=True),
         ])
         self.imu = ImuHistory()
-        self.lidar = LidarOdometry()
+        self.lidar = self.make_lidar()
         self.pending_scan = None
         self.last_tick = 0.0
         self.orientation = None
@@ -73,7 +76,7 @@ class OdometryNode(Node):
         if now < self.last_tick:
             # новый прогон с нулевого времени.
             self.imu = ImuHistory()
-            self.lidar = LidarOdometry()
+            self.lidar = self.make_lidar()
             self.orientation = None
             self.pending_scan = None
         self.last_tick = now
@@ -122,11 +125,11 @@ class OdometryNode(Node):
         self.tf.sendTransform(transform)
 
 # запускает узел одометрии.
-def main():
+def main(node_type=OdometryNode):
     rclpy.init()
     node = None
     try:
-        node = OdometryNode()
+        node = node_type()
         rclpy.spin(node)
     except (KeyboardInterrupt, ExternalShutdownException):
         pass

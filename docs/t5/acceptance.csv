@@ -1,0 +1,4 @@
+﻿run,sim_seconds,position_error_m,yaw_error_deg,markers,forbidden_contacts,local_score
+2e7b2b4e,207.755,0.14,1.9,19/19,0,35
+4bce5c55,185.85,0.135,9.1,19/19,0,35
+87f784a0,184.57,0.136,2.4,19/19,0,35

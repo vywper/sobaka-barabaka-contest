@@ -1,0 +1,13 @@
+{
+  "images": {
+    "go1-t5-sim-2e7b2b4e": "sha256:c79ddbece6cc7d00f114a9a9a09be0bae061ebb35ca722bcbe51bf75fce1b2e3",
+    "go1-t5-nav-2e7b2b4e": "sha256:5c81ae9afe1c7ef578cdc04eb59bf81bb2a5a5f78cbc6c231c1314e58fa0329c"
+  },
+  "participant_tag": "go1-shotigolova:t5-turn-progress",
+  "course_width": "1.0",
+  "cameras": true,
+  "adaptive_gait": true,
+  "foot_odometry": true,
+  "per_step_contacts": true,
+  "acceptance_limit_s": 255
+}

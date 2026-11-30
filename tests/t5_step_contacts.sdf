@@ -1,0 +1,7 @@
+<sdf version="1.6">
+  <model name="local_contact_recorder">
+    <static>true</static>
+    <link name="empty"/>
+    <plugin name="contact_recorder" filename="/tmp/libstep_contacts.so"/>
+  </model>
+</sdf>
